@@ -3,7 +3,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'skills.freezed.dart';
 part 'skills.g.dart';
 
-/// How recently a skill was used: `top` is the most recent.
+/// Proficiency chosen by the owner (not recency): experienced, proficient,
+/// familiar.
 enum SkillLevel { top, mid, bottom }
 
 /// `GET /skills`.

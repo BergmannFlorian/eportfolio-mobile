@@ -53,6 +53,66 @@ void main() {
     });
   });
 
+  group('technologies and long description', () {
+    test('project skills carry the version, technologies the catalog name', () {
+      final p = ApiProject.fromJson({
+        'id': 'portfolio',
+        'name': 'Portfolio',
+        'skills': ['TypeScript 6', 'SQL / MySQL', 'Nuxt 2 / 3'],
+        'technologies': [
+          {'name': 'TypeScript', 'version': '6'},
+          {'name': 'SQL / MySQL', 'version': null},
+          {'name': 'Nuxt', 'version': '2 / 3'},
+        ],
+        'longDescription': 'A longer text.',
+      });
+      expect(p.skills.first, 'TypeScript 6');
+      expect(p.technologies.map((t) => t.name), [
+        'TypeScript',
+        'SQL / MySQL',
+        'Nuxt',
+      ]);
+      expect(p.technologies[1].version, isNull);
+      expect(p.technologies[2].version, '2 / 3');
+      expect(p.longText, 'A longer text.');
+    });
+
+    test('missing technologies give an empty list', () {
+      final p = ApiProject.fromJson({'id': 'x', 'name': 'X'});
+      final e = ApiExperience.fromJson({
+        'id': 'e',
+        'kind': 'job',
+        'title': 'Dev',
+        'start': '2021-12-01',
+      });
+      expect(p.technologies, isEmpty);
+      expect(e.technologies, isEmpty);
+    });
+
+    test('empty or missing long description counts as none', () {
+      expect(ApiProject.fromJson({'id': 'x', 'name': 'X'}).longText, isNull);
+      expect(
+        ApiProject.fromJson({'id': 'x', 'name': 'X', 'longDescription': '  '})
+            .longText,
+        isNull,
+      );
+    });
+
+    test('live fixtures: skills and technologies have the same length', () {
+      final projects = decodeList(loadFixture('projects'), ApiProject.fromJson);
+      final experiences = decodeList(
+        loadFixture('experiences'),
+        ApiExperience.fromJson,
+      );
+      for (final p in projects) {
+        expect(p.technologies.length, p.skills.length, reason: p.id);
+      }
+      for (final e in experiences) {
+        expect(e.technologies.length, e.skills.length, reason: e.id);
+      }
+    });
+  });
+
   group('robustness', () {
     test('unknown project kind/status become null', () {
       final p = ApiProject.fromJson({

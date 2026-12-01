@@ -153,11 +153,13 @@ class _ProfileContent extends StatelessWidget {
         if (p.languages.isNotEmpty)
           Section(
             label: l10n.sectionLanguages,
-            child: Column(
-              children: [
-                for (final language in p.languages)
-                  _LanguageBar(language: language),
-              ],
+            child: _TopBorder(
+              child: Column(
+                children: [
+                  for (final language in p.languages)
+                    _LanguageRow(language: language),
+                ],
+              ),
             ),
           ),
         if (p.hobbies.isNotEmpty)
@@ -400,43 +402,34 @@ class _SkillChipFrame extends StatelessWidget {
   }
 }
 
-class _LanguageBar extends StatelessWidget {
-  const _LanguageBar({required this.language});
+/// Language name and level, as on the website (no level bar; `percent` is
+/// not shown).
+class _LanguageRow extends StatelessWidget {
+  const _LanguageRow({required this.language});
 
   final SpokenLanguage language;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final fraction = (language.percent / 100).clamp(0.0, 1.0);
     return Semantics(
       label: '${language.name}, ${language.level}',
       excludeSemantics: true,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 48),
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: c.border)),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                Expanded(
-                  child: Text(language.name, style: AppText.body(c.fgStrong)),
-                ),
-                Text(language.level, style: AppText.mono(c.fgSubtle)),
-              ],
+            Expanded(
+              child: Text(language.name, style: AppText.body(c.fgStrong)),
             ),
-            const SizedBox(height: 8),
-            Container(
-              height: 4,
-              color: c.border,
-              alignment: Alignment.centerLeft,
-              child: FractionallySizedBox(
-                widthFactor: fraction,
-                child: Container(color: c.accent),
-              ),
-            ),
+            const SizedBox(width: 12),
+            Text(language.level, style: AppText.mono(c.fgSubtle)),
           ],
         ),
       ),

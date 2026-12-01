@@ -1,5 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'technology.dart';
+
 part 'experience.freezed.dart';
 part 'experience.g.dart';
 
@@ -24,7 +26,12 @@ abstract class ApiExperience with _$ApiExperience {
     /// `null` means the experience is ongoing.
     DateTime? end,
     @Default(<String>[]) List<String> tasks,
+    /// Display labels, with version ("Nuxt 2"). Never compare them to catalog
+    /// names: use [technologies] for that.
     @Default(<String>[]) List<String> skills,
+
+    /// Same technologies, structured; `name` matches the `/skills` catalog.
+    @Default(<Technology>[]) List<Technology> technologies,
     @Default(<String>[]) List<String> projectIds,
   }) = _ApiExperience;
 

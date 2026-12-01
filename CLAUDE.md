@@ -102,12 +102,12 @@ Bottom tab bar with 4 tabs, plus settings from the app bar.
    - Both keep the API order (sorted by `position` server-side).
    - Project detail:
      - Badges for kind, status, year and hosting, each only when set.
-     - Tasks, details, skills.
+     - `longDescription` when set, else `tasks`; then details and skills.
      - Snippet with a copy button, ↗ link, link to the parent experience.
 4. **Profile**
-   - `about`, facts, spoken languages with level bars, hobbies, socials.
+   - `about`, facts, spoken languages (name and level, no bar), hobbies, socials.
    - Skills by category: categories and skills both keep the API order, and empty categories
-     are hidden. There is a recency legend (chip style) and `*` for `personalOnly`.
+     are hidden. There is a proficiency legend (chip style) and `*` for `personalOnly`.
    - Certificates.
 5. **Settings**: language, theme, last sync date, app version.
 
@@ -168,7 +168,9 @@ interface ApiExperience {
   title: string; degree: string | null; organization: string | null;
   organizationLogo: string | null; // uncropped, 256 px max, PNG/WebP or SVG
   start: string; end: string | null; // YYYY-MM-DD, end null = ongoing
-  tasks: string[]; skills: string[];
+  tasks: string[];
+  skills: string[];             // display labels WITH version ("Nuxt 2"): never compare to catalog
+  technologies: { name: string; version: string | null }[]; // same order; name = catalog name
   projectIds: string[];         // -> ApiProject.id
 }
 interface ApiProject {
@@ -177,9 +179,12 @@ interface ApiProject {
   imageAlt: string | null;      // image description in the requested language
   featured: boolean;
   experienceId: string | null;  // null = personal project
-  tasks: string[];              // description paragraphs
+  tasks: string[];              // short description (lists)
+  longDescription: string | null; // detail screen; may be "" (treated as none: `longText`)
   details: string[];            // highlights
-  skills: string[];             // technologies
+  skills: string[];             // display labels WITH version ("TypeScript 6"): never compare to catalog
+  technologies: { name: string; version: string | null }[]; // same order; name = catalog name,
+                                // version may be "2 / 3"; use name to link to /skills
   kind: 'website' | 'script' | 'app' | null;
   year: number | null;
   status: 'online' | 'in_progress' | 'archived' | null;
@@ -195,7 +200,9 @@ interface ApiSkills {
     code: string;           // free-form and stable ('langs', 'frameworks'…): never rely on known codes
     name: string;           // translated title, displayed as is
     skills: { name: string; level: 'top' | 'mid' | 'bottom'; personalOnly: boolean }[];
-    // level = how recently used; personalOnly = only used in personal projects (asterisk + legend)
+    // level = proficiency picked by the owner (NOT recency): Expérience / Connaissance / Notion,
+    // Experienced / Proficient / Familiar. Skills without a level are not sent.
+    // personalOnly = only used in personal projects (asterisk + legend)
   }[];
 }
 interface ApiCertificate { title: string; date: string; url: string | null }
@@ -216,7 +223,7 @@ interface ApiCertificate { title: string; date: string; url: string | null }
 - Experiences: the API is meant to sort them newest first. As of 2026-11-27 it still sends
   jobs, then education, so the app keeps sorting by `start` (`sortedExperiences`).
 - Languages: `level` already includes the CEFR level ("Technical (B1)", "Native"): display it
-  as is; `percent` drives the bar.
+  as is. Since 2026-12-01 there is no level bar, as on the website; `percent` is unused.
 - `/cv` is not used by the app. Its `levels` is now an ordered list, and its skill keys are
   dynamic category codes.
 

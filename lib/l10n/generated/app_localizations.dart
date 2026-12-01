@@ -485,19 +485,19 @@ abstract class AppLocalizations {
   /// No description provided for @levelTop.
   ///
   /// In fr, this message translates to:
-  /// **'Actuel'**
+  /// **'Expérience'**
   String get levelTop;
 
   /// No description provided for @levelMid.
   ///
   /// In fr, this message translates to:
-  /// **'Récent'**
+  /// **'Connaissance'**
   String get levelMid;
 
   /// No description provided for @levelBottom.
   ///
   /// In fr, this message translates to:
-  /// **'Plus ancien'**
+  /// **'Notion'**
   String get levelBottom;
 
   /// No description provided for @personalOnlyLegend.

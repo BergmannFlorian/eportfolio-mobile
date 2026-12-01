@@ -1,5 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'technology.dart';
+
 part 'project.freezed.dart';
 part 'project.g.dart';
 
@@ -38,8 +40,16 @@ abstract class ApiProject with _$ApiProject {
     /// Highlights.
     @Default(<String>[]) List<String> details,
 
-    /// Technologies.
+    /// Technologies as display labels, with version ("TypeScript 6"). Never
+    /// compare them to catalog names: use [technologies] for that.
     @Default(<String>[]) List<String> skills,
+
+    /// Same technologies, structured; `name` matches the `/skills` catalog.
+    @Default(<Technology>[]) List<Technology> technologies,
+
+    /// Optional long description for the detail screen; `tasks` stays the
+    /// short one used in lists. May be empty: see [longText].
+    String? longDescription,
     @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)
     ProjectKind? kind,
     int? year,
@@ -59,4 +69,10 @@ abstract class ApiProject with _$ApiProject {
       _$ApiProjectFromJson(json);
 
   bool get isPersonal => experienceId == null;
+
+  /// [longDescription] when it has content (the API may send `""`), else null.
+  String? get longText {
+    final text = longDescription?.trim();
+    return text == null || text.isEmpty ? null : text;
+  }
 }

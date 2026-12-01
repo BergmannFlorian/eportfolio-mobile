@@ -231,13 +231,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sectionSkills => 'Skills';
 
   @override
-  String get levelTop => 'Current';
+  String get levelTop => 'Experienced';
 
   @override
-  String get levelMid => 'Recent';
+  String get levelMid => 'Proficient';
 
   @override
-  String get levelBottom => 'Older';
+  String get levelBottom => 'Familiar';
 
   @override
   String get personalOnlyLegend => 'Personal projects only';

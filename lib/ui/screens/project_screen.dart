@@ -104,10 +104,16 @@ class _ProjectContent extends StatelessWidget {
               ],
               TwoLineTitle(p.name, null),
               ProjectBadges(project: p, topSpacing: 14),
-              for (final paragraph in p.tasks) ...[
+              // The long description, when set, replaces the short one
+              // (`tasks`), which lists keep using.
+              if (p.longText case final long?) ...[
                 const SizedBox(height: 14),
-                Text(paragraph, style: AppText.body(c.fgMuted)),
-              ],
+                Text(normalizeNewlines(long), style: AppText.body(c.fgMuted)),
+              ] else
+                for (final paragraph in p.tasks) ...[
+                  const SizedBox(height: 14),
+                  Text(paragraph, style: AppText.body(c.fgMuted)),
+                ],
               if (p.url case final url?) ...[
                 const SizedBox(height: 22),
                 AppButton(

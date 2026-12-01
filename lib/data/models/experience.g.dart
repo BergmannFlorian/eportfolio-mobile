@@ -38,6 +38,14 @@ _ApiExperience _$ApiExperienceFromJson(Map<String, dynamic> json) =>
               (v as List<dynamic>?)?.map((e) => e as String).toList() ??
               const <String>[],
         ),
+        technologies: $checkedConvert(
+          'technologies',
+          (v) =>
+              (v as List<dynamic>?)
+                  ?.map((e) => Technology.fromJson(e as Map<String, dynamic>))
+                  .toList() ??
+              const <Technology>[],
+        ),
         projectIds: $checkedConvert(
           'projectIds',
           (v) =>
@@ -60,6 +68,7 @@ Map<String, dynamic> _$ApiExperienceToJson(_ApiExperience instance) =>
       'end': instance.end?.toIso8601String(),
       'tasks': instance.tasks,
       'skills': instance.skills,
+      'technologies': instance.technologies.map((e) => e.toJson()).toList(),
       'projectIds': instance.projectIds,
     };
 

@@ -74,9 +74,9 @@
 
   "profileKicker": "À propos",
   "sectionSkills": "Compétences",
-  "levelTop": "Actuel",
-  "levelMid": "Récent",
-  "levelBottom": "Plus ancien",
+  "levelTop": "Expérience",
+  "levelMid": "Connaissance",
+  "levelBottom": "Notion",
   "personalOnlyLegend": "Projets perso uniquement",
   "sectionCertificates": "Certificats",
   "sectionLanguages": "Langues",

@@ -59,7 +59,12 @@ void main() {
 
     await tester.tap(find.text('Projets'));
     await load(tester);
-    expect(find.text('PERSONNELS  4'), findsOneWidget);
+    // Projects change on the website: count from the fixture.
+    final personal = (loadFixture('projects')! as List)
+        .cast<Map<String, Object?>>()
+        .where((p) => p['experienceId'] == null)
+        .length;
+    expect(find.text('PERSONNELS  $personal'), findsOneWidget);
 
     await tester.tap(find.textContaining('ENTREPRISE'));
     await tester.pumpAndSettle();
@@ -120,6 +125,39 @@ void main() {
     expect(top('Langages'), lessThan(top('Méthodes')));
     expect(top('Méthodes'), lessThan(top('Outils')));
     expect(find.text('Catégorie vide'), findsNothing);
+  });
+
+  testWidgets('project detail shows the long description, lists the short one', (
+    tester,
+  ) async {
+    stubFixtures(api);
+    when(() => api.get('/projects', lang: any(named: 'lang'))).thenAnswer(
+      (_) async => [
+        <String, Object?>{
+          'id': 'demo',
+          'name': 'Demo',
+          'tasks': ['Short description.'],
+          'longDescription': 'Long description, in prose.',
+          'skills': ['TypeScript 6'],
+          'technologies': [
+            {'name': 'TypeScript', 'version': '6'},
+          ],
+          'position': 1,
+        },
+      ],
+    );
+    await pumpApp(tester);
+    await load(tester);
+    await tester.tap(find.text('Projets'));
+    await load(tester);
+    expect(find.text('Short description.'), findsOneWidget);
+    expect(find.text('TypeScript 6'), findsOneWidget);
+
+    await tester.tap(find.text('Demo'));
+    await tester.pumpAndSettle();
+    await load(tester);
+    expect(find.text('Long description, in prose.'), findsOneWidget);
+    expect(find.text('Short description.'), findsNothing);
   });
 
   testWidgets('offline without cache shows the error and retries', (tester) async {
